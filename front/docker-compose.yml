@@ -1,0 +1,15 @@
+services:
+  app-next:
+    build: 
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: app-next
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./app:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - WATCHPACK_POLLING=true # Útil para HMR en algunos entornos Docker

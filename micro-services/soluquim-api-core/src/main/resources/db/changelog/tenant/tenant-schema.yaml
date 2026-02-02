@@ -1,0 +1,54 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tenants-tables
+      author: core
+      context: tenant
+      changes:
+        - createTable:
+            tableName: product_overrides
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: product_id
+                  type: uuid
+              - column:
+                  name: status
+                  type: varchar(50)
+                  defaultValue: 'ACTIVE'
+        - createTable:
+            tableName: locations
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: parent_location_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+              - column:
+                  name: status
+                  type: varchar(50)
+                  defaultValue: 'ACTIVE'
+              - column:
+                  name: level
+                  type: varchar(50)
+                  defaultValue: 'STANDALONE'
+                  constraints:
+                    nullable: false
+            checkConstraints:
+              - checkConstraint:
+                  constraintName: chk_location_level
+                  expression: level in ('SEDE', 'PLANTA', 'AREA', 'SECCION')

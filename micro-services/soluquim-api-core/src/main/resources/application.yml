@@ -1,0 +1,36 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: app
+
+  web:
+    locale: es
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+
+  datasource:
+    url: jdbc:postgresql://db:5432/master_db?currentSchema=public
+    username: master_user
+    password: master_pass
+    driver-class-name: org.postgresql.Driver
+
+  sql:
+    init:
+      mode: never
+
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+  #devtools:
+  #  restart:
+  #    enabled: false
+
+  # Security
+jwt:
+  expiration: 86400000
+  secret: my-very-long-and-secure-secret-key-that-is-at-least-256-bits-long

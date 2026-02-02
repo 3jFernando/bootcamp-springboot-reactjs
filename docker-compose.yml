@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-micro_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: ./micro-services/auth-service/Dockerfile # Asegura que la ruta al Dockerfile sea correcta desde la raíz
+    ports:
+      - "8083:8083"
+    depends_on:
+      db:
+        condition: service_healthy
+    # --- SECCIÓN PARA AUTO-RELOAD ---
+    develop:
+      watch:
+        - action: rebuild
+          path: ./micro-services/auth-service
+        - action: rebuild
+          path: ./micro-services/tenants # Reconstruye si cambia la librería de la que depende
+
+  soluquim-api-core:
+    build:
+      context: .
+      dockerfile: ./micro-services/soluquim-api-core/Dockerfile # Asegura que la ruta al Dockerfile sea correcta desde la raíz
+    ports:
+      - "8084:8084"
+    depends_on:
+      db:
+        condition: service_healthy
+    # --- SECCIÓN PARA AUTO-RELOAD ---
+    develop:
+      watch:
+        - action: rebuild
+          path: ./micro-services/soluquim-api-core
+        - action: rebuild
+          path: ./micro-services/tenants # Reconstruye si cambia la librería de la que depende
+
+  tenant-service:
+    build:
+      context: .
+      dockerfile: ./micro-services/tenant-service/Dockerfile # Asegura que la ruta al Dockerfile sea correcta desde la raíz
+    ports:
+      - "8085:8085"
+    depends_on:
+      db:
+        condition: service_healthy
+    # --- SECCIÓN PARA AUTO-RELOAD ---
+    develop:
+      watch:
+        - action: rebuild
+          path: ./micro-services/tenant-service
+        - action: rebuild
+          path: ./micro-services/tenants # Reconstruye si cambia la librería de la que depende

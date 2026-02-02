@@ -1,0 +1,25 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: tenant-service
+
+  datasource:
+    url: jdbc:postgresql://db:5432/master_db?currentSchema=public
+    username: master_user
+    password: master_pass
+    driver-class-name: org.postgresql.Driver
+
+  session:
+    jdbc:
+      initialize-schema: always
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none   # MUY IMPORTANTE
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc.lob.non_contextual_creation: true
